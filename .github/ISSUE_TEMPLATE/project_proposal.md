@@ -46,8 +46,8 @@ assignees: ''
 
 ## ✅ Pre-Submission Checklist
 
-- [ ] Read the [CONTRIBUTING.md](../../CONTRIBUTING.md)
-- [ ] Reviewed the [README template](../README_TEMPLATE.md)
+- [ ] Read the [CONTRIBUTING.md](https://github.com/Sumanth077/Hands-On-AI-Engineering/blob/main/CONTRIBUTING.md)
+- [ ] Reviewed the [README template](https://github.com/Sumanth077/Hands-On-AI-Engineering/blob/main/.github/README_TEMPLATE.md)
 - [ ] Checked that no similar project exists
 - [ ] Have access to required APIs/services
 
