@@ -2,6 +2,7 @@ import yfinance as yf
 from crewai.tools import BaseTool
 from pydantic import BaseModel, Field
 import json
+from math import isfinite
 
 class StockInput(BaseModel):
     """Input schema for YFinanceStockTool."""
@@ -52,6 +53,8 @@ class YFinanceStockTool(BaseTool):
 
             open_price = float(latest_data['Open'])
             close_price = float(latest_data['Close'])
+            if not (isfinite(open_price) and isfinite(close_price)):
+                raise ValueError("Yahoo Finance returned a non-finite opening or closing price")
             # Prepare the response
             response = {
                 "company_name": info.get("longName", "N/A"),

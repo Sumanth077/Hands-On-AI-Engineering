@@ -5,13 +5,15 @@ import os
 import shutil
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
+import chromadb
 from langchain_community.vectorstores import Chroma
 from rag_graph import app, embeddings, CHROMA_DB_PATH
-from index_storage import replace_directory
+from index_storage import replace_directory, serialized_index_operation
 
 
 # ── PDF Processing ─────────────────────────────────────────────────────────────
 
+@serialized_index_operation
 def process_pdf(file):
     """Load, chunk, and index a PDF into the ChromaDB vector store."""
     if file is None:
@@ -30,14 +32,11 @@ def process_pdf(file):
         if not chunks:
             raise ValueError("No text could be extracted from the selected PDF.")
 
-        previous_index = replace_directory(
-            CHROMA_DB_PATH,
-            lambda staging_path: Chroma.from_documents(
-                chunks,
-                embeddings,
-                persist_directory=staging_path,
-            ),
-        )
+        def populate(staging_path):
+            with chromadb.PersistentClient(path=staging_path) as client:
+                Chroma.from_documents(chunks, embeddings, client=client)
+
+        previous_index = replace_directory(CHROMA_DB_PATH, populate)
         status = f"✅ Ready — {len(chunks)} chunks indexed from {len(docs)} pages."
         if previous_index:
             status += (
@@ -60,6 +59,7 @@ def process_pdf(file):
         )
 
 
+@serialized_index_operation
 def clear_pdf():
     """Delete the current ChromaDB vector store and reset the UI to its initial state."""
     if os.path.exists(CHROMA_DB_PATH):
@@ -73,6 +73,7 @@ def clear_pdf():
 
 # ── Question Answering ─────────────────────────────────────────────────────────
 
+@serialized_index_operation
 def ask_question(question):
     """Run the RAG graph on the given question and return the reflection log and final answer."""
     if not question or not question.strip():

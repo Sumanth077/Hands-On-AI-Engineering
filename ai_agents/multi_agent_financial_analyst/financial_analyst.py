@@ -212,6 +212,8 @@ if analyze_button:
             st.session_state.analysis_complete = True
 
     except MarketDataUnavailable as e:
+        st.session_state.analysis_complete = False
+        st.session_state.report = None
         st.error(str(e))
     except Exception as e:
         st.error(f"An error occurred: {str(e)}")

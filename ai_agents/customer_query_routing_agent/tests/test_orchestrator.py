@@ -74,6 +74,16 @@ class TriageBooleanFieldTests(unittest.TestCase):
         self.assertFalse(decision.repeat_contact)
         self.assertTrue(decision.reasoning.startswith("(Fallback: regex-only"))
 
+    def test_invalid_repeat_contact_uses_regex_fallback(self):
+        decision = triage(
+            "Can I get a refund for my order?",
+            0.9,
+            FakeLlama(_response(repeat_contact="false")),
+        )
+
+        self.assertFalse(decision.repeat_contact)
+        self.assertTrue(decision.reasoning.startswith("(Fallback: regex-only"))
+
     def test_missing_boolean_fields_keep_regex_defaults(self):
         response = _response()
         del response["legal_flag"]

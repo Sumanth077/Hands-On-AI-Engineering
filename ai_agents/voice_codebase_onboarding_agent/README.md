@@ -53,6 +53,7 @@ flowchart LR
 
 ## Prerequisites
 
+- Git, to clone the examples repository
 - Python 3.10 or later
 - [uv](https://docs.astral.sh/uv/getting-started/installation/)
 - An LLM API key for GLM 5.3

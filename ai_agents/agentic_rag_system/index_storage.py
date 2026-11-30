@@ -4,6 +4,21 @@ import os
 import shutil
 import tempfile
 from collections.abc import Callable
+from functools import wraps
+from threading import Lock
+
+
+_index_lock = Lock()
+
+
+def serialized_index_operation(operation):
+    """Keep each callback on one index generation for its entire operation."""
+    @wraps(operation)
+    def run(*args, **kwargs):
+        with _index_lock:
+            return operation(*args, **kwargs)
+
+    return run
 
 
 def replace_directory(target_path: str, populate: Callable[[str], object]) -> str | None:
