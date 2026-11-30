@@ -161,7 +161,11 @@ The driver prints a labeled trace of the whole run:
 
 ### Reconnect to a running session
 
-Every step is a persisted event, so a dropped stream is recoverable. Persist `session.id`, `turnId`, and the last sequence number; on reconnect call `getTurn`, then `subscribeToTurn({ afterSequenceNumber })` if it is still running, or `listTurnEvents` if it already finished. The pattern is in `driver.ts`.
+The SDK supports recovering a stream when the client has a saved cursor, but this sample does not implement that behavior. `driver.ts` keeps `turnId` and the last sequence number in memory and prints them only after the stream ends. If the process stops before then, it has no saved cursor and cannot resume the turn.
+
+Persist `session.id`, `turnId`, and the last sequence number together with the accumulated event state. Deltas update an existing event by ID, so a cursor alone cannot rebuild a partially received event. If you did not save the event state, replay from the first event before continuing.
+
+After reconnect, call `getTurn`. For a running turn, use `subscribeToTurn({ afterSequenceNumber })`. If the subscription fails because the turn finished after the status check, recheck the turn and read the completed events with `listTurnEvents`. The current driver does not implement this recovery flow.
 
 ### Project structure
 

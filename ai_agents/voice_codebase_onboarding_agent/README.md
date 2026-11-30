@@ -53,6 +53,7 @@ flowchart LR
 
 ## Prerequisites
 
+- Git, to clone the examples repository
 - Python 3.10 or later
 - [uv](https://docs.astral.sh/uv/getting-started/installation/)
 - An LLM API key for GLM 5.3
@@ -66,7 +67,8 @@ flowchart LR
 Open **PowerShell** in VS Code and run:
 
 ```powershell
-cd C:\Users\USER\Hands-On-AI-Engineering\ai_agents\voice_codebase_onboarding_agent
+git clone https://github.com/Sumanth077/Hands-On-AI-Engineering.git
+cd Hands-On-AI-Engineering\ai_agents\voice_codebase_onboarding_agent
 uv sync --extra dev
 Copy-Item .env.example .env
 ```

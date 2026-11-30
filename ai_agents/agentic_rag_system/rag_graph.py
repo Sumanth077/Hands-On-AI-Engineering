@@ -2,6 +2,7 @@ import os
 from dotenv import load_dotenv
 from typing import TypedDict, List
 from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings
+import chromadb
 from langchain_community.vectorstores import Chroma
 from langgraph.graph import StateGraph, END
 
@@ -62,17 +63,16 @@ class GraphState(TypedDict):
     reflection_log: List[str]  # Full history of every grading step
 
 
-def get_db() -> Chroma:
-    """Open and return the persistent ChromaDB vector store."""
-    return Chroma(persist_directory=CHROMA_DB_PATH, embedding_function=embeddings)
-
-
 # ── Node 1: Retrieve ──────────────────────────────────────────────────────────
 def retrieve(state: GraphState) -> dict:
     """Retrieve top-k chunks using the current query (original or rewritten)."""
     query = state.get("refined_query") or state["question"]
-    db = get_db()
-    docs = db.similarity_search(query, k=4)
+    with chromadb.PersistentClient(path=CHROMA_DB_PATH) as client:
+        db = Chroma(
+            client=client,
+            embedding_function=embeddings,
+        )
+        docs = db.similarity_search(query, k=4)
     context = "\n\n".join(
         [f"[Chunk {i + 1}]:\n{d.page_content}" for i, d in enumerate(docs)]
     )
