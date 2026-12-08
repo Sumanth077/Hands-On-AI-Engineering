@@ -84,9 +84,10 @@ class WebTools:
         self.timeout = timeout
         self.page_chars = page_chars
         self.trace: list[TraceEntry] = []
-        # Full text of every page read with ``read``, per URL. Quotes in verdicts
-        # are checked against this only, so a search snippet alone is not evidence.
-        self.pages: dict[str, str] = {}
+        # Text of every page read with ``read``, per URL, one entry per read.
+        # Quotes in verdicts are checked against this only (a search snippet alone
+        # is not evidence), and each read is checked on its own.
+        self.pages: dict[str, list[str]] = {}
 
     def _call(self, tool: str, target: str, pinned: str | None, run) -> Any:
         """Run one web call. If a pinned backend fails, retry with automatic routing."""
@@ -158,7 +159,7 @@ class WebTools:
 
         response = self._call("read", url, self.extract_provider, run)
         text = response.documents[0].content
-        self.pages[url] = self.pages.get(url, "") + "\n" + text
+        self.pages.setdefault(url, []).append(text)
         return focus_text(text, focus, self.page_chars)
 
 

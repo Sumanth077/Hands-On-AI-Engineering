@@ -181,7 +181,8 @@ def test_parse_json_finds_object_in_prose():
 def test_malformed_claims_field_gives_no_claims():
     assert checker([{"content": '{"claims": null}'}]).extract_claims("text") == []
     assert checker([{"content": '{"claims": "A claim"}'}]).extract_claims("text") == []
-    assert checker([{"content": '{"claims": ["A", 3, " "]}'}]).extract_claims("text") == ["A"]
+    assert checker([{"content": '{"claims": ["A", 3]}'}]).extract_claims("text") == []
+    assert checker([{"content": '{"claims": ["A", " "]}'}]).extract_claims("text") == ["A"]
 
 
 def test_quote_seen_only_in_a_search_snippet_is_downgraded():
@@ -211,3 +212,31 @@ def test_quote_seen_only_in_a_search_snippet_is_downgraded():
     c = ClaimChecker(ScriptedModel(replies), WebTools(SnippetRouter()))
     verdict = c.check_claim("The Eiffel Tower is 330 metres tall.")
     assert verdict.verdict == "not_enough_evidence" and not verdict.quote_verified
+
+
+def test_quote_joined_across_two_reads_of_a_page_is_downgraded():
+    c = checker([])
+    c.web.pages["https://example.org/t"] = [
+        "The tower is 300 metres tall.",
+        "Including antennas it is 330 metres tall.",
+    ]
+    joined = c._make_verdict(
+        "claim",
+        {
+            "verdict": "supported",
+            "explanation": "x",
+            "quote": "The tower is 300 metres tall. Including antennas it is 330 metres tall.",
+            "source_url": "https://example.org/t",
+        },
+    )
+    single = c._make_verdict(
+        "claim",
+        {
+            "verdict": "supported",
+            "explanation": "x",
+            "quote": "Including antennas it is 330 metres tall.",
+            "source_url": "https://example.org/t",
+        },
+    )
+    assert joined.verdict == "not_enough_evidence" and not joined.quote_verified
+    assert single.verdict == "supported" and single.quote_verified

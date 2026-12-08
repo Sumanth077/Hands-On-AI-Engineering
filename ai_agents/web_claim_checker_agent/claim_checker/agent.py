@@ -146,9 +146,9 @@ class ClaimChecker:
             claims = parse_json(reply.get("content") or "").get("claims", [])
         except (json.JSONDecodeError, AttributeError):
             claims = []
-        if not isinstance(claims, list):
-            claims = []
-        return [c.strip() for c in claims if isinstance(c, str) and c.strip()][: self.max_claims]
+        if not isinstance(claims, list) or not all(isinstance(c, str) for c in claims):
+            claims = []  # malformed reply: treat as no claims
+        return [c.strip() for c in claims if c.strip()][: self.max_claims]
 
     def check_claim(self, claim: str) -> Verdict:
         messages: list[dict[str, Any]] = [
@@ -234,7 +234,7 @@ class ClaimChecker:
         needle = normalize(quote)
         if len(needle) < 12:
             return False
-        sources = [self.web.pages[url]] if url in self.web.pages else []
+        sources = self.web.pages.get(url, [])
         return any(needle in normalize(text) for text in sources)
 
 
