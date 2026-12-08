@@ -33,11 +33,12 @@ class StubRouter:
         return SimpleNamespace(provider=provider or "auto-picked", documents=[doc])
 
 
-def test_search_records_backend_and_seen_text():
+def test_search_records_backend_but_not_page_evidence():
     web = WebTools(StubRouter())
     results = web.search("eiffel height")
     assert results[0]["url"] == "https://example.org/eiffel"
-    assert "330 metres" in web.seen["https://example.org/eiffel"]
+    assert results[0]["snippet"] == "It is 330 m tall."
+    assert web.pages == {}  # a snippet is not evidence until the page is read
     assert web.trace[0].backend == "auto-picked" and web.trace[0].ok
 
 

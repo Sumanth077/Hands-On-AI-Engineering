@@ -8,7 +8,7 @@ Checking a draft by hand means one search and a few open tabs per claim, and LLM
 
 1. A local model splits the text into short, checkable claims and skips opinions.
 2. For each claim, the model runs a small tool loop: `search_web`, then `read_page` on the best results, then `submit_verdict`.
-3. Every verdict (supported, contradicted or not enough evidence) comes with a quote and the URL it came from. The app checks that the quote really appears in the text it fetched; if it does not, the verdict is downgraded to **not enough evidence**.
+3. Every verdict (supported, contradicted or not enough evidence) comes with a quote and the URL it came from. The app checks that the quote really appears in a page the agent read with `read_page` (a search snippet alone does not count); if it does not, the verdict is downgraded to **not enough evidence**.
 
 The web layer is [WebRouter](https://github.com/Nimbleway/webrouter), an open-source Python library that sends each search or page read to one of several web backends. With no API keys it uses its free keyless backends, so the whole project runs with no account and no key: a local model through [Ollama](https://ollama.com/) and keyless web access through WebRouter. A trace shows which backend answered each call, and when a pinned backend fails the agent retries with WebRouter's automatic routing.
 

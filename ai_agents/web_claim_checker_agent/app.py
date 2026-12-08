@@ -44,12 +44,12 @@ if st.button("Check claims", type="primary", disabled=not text.strip()):
     checker = ClaimChecker(
         OpenAICompatibleModel(base_url=base_url, model=model_name), web, max_claims=max_claims
     )
+    verdicts = []  # kept if a later claim fails, so finished verdicts still show
     try:
         with st.status("Finding claims...", expanded=True) as status:
             claims = checker.extract_claims(text)
             if not claims:
                 status.update(label="No checkable claims found.", state="error")
-            verdicts = []
             for claim in claims:
                 status.update(label=f"Checking: {claim[:80]}")
                 verdict = checker.check_claim(claim)
@@ -59,7 +59,6 @@ if st.button("Check claims", type="primary", disabled=not text.strip()):
                 status.update(label=f"Checked {len(claims)} claims", state="complete", expanded=False)
     except Exception as exc:  # show model connection errors in the page
         st.error(f"Could not finish: {exc}")
-        verdicts = []
 
     for verdict in verdicts:
         with st.container(border=True):

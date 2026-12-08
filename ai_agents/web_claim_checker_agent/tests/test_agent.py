@@ -176,3 +176,38 @@ def test_check_text_counts():
 
 def test_parse_json_finds_object_in_prose():
     assert parse_json('Sure! {"verdict": "supported"} done') == {"verdict": "supported"}
+
+
+def test_malformed_claims_field_gives_no_claims():
+    assert checker([{"content": '{"claims": null}'}]).extract_claims("text") == []
+    assert checker([{"content": '{"claims": "A claim"}'}]).extract_claims("text") == []
+    assert checker([{"content": '{"claims": ["A", 3, " "]}'}]).extract_claims("text") == ["A"]
+
+
+def test_quote_seen_only_in_a_search_snippet_is_downgraded():
+    class SnippetRouter(StubRouter):
+        def search(self, query, provider=None, max_results=None, timeout=None):
+            hit = SimpleNamespace(title="Tower", url="https://example.org/t", description=PAGE, content=PAGE)
+            return SimpleNamespace(provider="stub-search", results=[hit])
+
+    replies = [
+        {"content": "", "tool_calls": [call("search_web", {"query": "eiffel height"})]},
+        {
+            "content": "",
+            "tool_calls": [
+                call(
+                    "submit_verdict",
+                    {
+                        "verdict": "supported",
+                        "explanation": "snippet says so",
+                        "quote": "The Eiffel Tower is 330 metres (1,083 ft) tall.",
+                        "source_url": "https://example.org/t",
+                    },
+                    1,
+                )
+            ],
+        },
+    ]
+    c = ClaimChecker(ScriptedModel(replies), WebTools(SnippetRouter()))
+    verdict = c.check_claim("The Eiffel Tower is 330 metres tall.")
+    assert verdict.verdict == "not_enough_evidence" and not verdict.quote_verified

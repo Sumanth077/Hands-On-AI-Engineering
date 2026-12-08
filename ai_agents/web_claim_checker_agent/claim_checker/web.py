@@ -65,7 +65,7 @@ def focus_text(text: str, query: str, limit: int) -> str:
 
 
 class WebTools:
-    """Search and read pages, remembering every page text the agent has seen."""
+    """Search and read pages, remembering the text of every page the agent read."""
 
     def __init__(
         self,
@@ -84,9 +84,9 @@ class WebTools:
         self.timeout = timeout
         self.page_chars = page_chars
         self.trace: list[TraceEntry] = []
-        # Full text seen per URL (search result text and extracted pages).
-        # Quotes in verdicts are checked against this.
-        self.seen: dict[str, str] = {}
+        # Full text of every page read with ``read``, per URL. Quotes in verdicts
+        # are checked against this only, so a search snippet alone is not evidence.
+        self.pages: dict[str, str] = {}
 
     def _call(self, tool: str, target: str, pinned: str | None, run) -> Any:
         """Run one web call. If a pinned backend fails, retry with automatic routing."""
@@ -138,9 +138,6 @@ class WebTools:
         )
         results = []
         for item in response.results[: self.max_results]:
-            text = item.content or item.description or ""
-            if text:
-                self.seen[item.url] = self.seen.get(item.url, "") + "\n" + text
             results.append(
                 {
                     "title": item.title or "",
@@ -161,7 +158,7 @@ class WebTools:
 
         response = self._call("read", url, self.extract_provider, run)
         text = response.documents[0].content
-        self.seen[url] = self.seen.get(url, "") + "\n" + text
+        self.pages[url] = self.pages.get(url, "") + "\n" + text
         return focus_text(text, focus, self.page_chars)
 
 

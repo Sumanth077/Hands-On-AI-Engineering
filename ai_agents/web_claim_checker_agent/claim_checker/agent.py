@@ -32,8 +32,8 @@ CHECK_PROMPT = """You are a careful fact checker. Check ONE claim against web so
 3. Call submit_verdict once you have evidence, or when the sources do not settle it.
 
 Verdicts: "supported", "contradicted" or "not_enough_evidence".
-The quote must be copied word for word from a page you read or a search result,
-and source_url must be that page's URL. Never invent a quote."""
+The quote must be copied word for word from a page you read with read_page,
+and source_url must be that page's URL. Search snippets are not enough. Never invent a quote."""
 
 TOOLS: list[dict[str, Any]] = [
     {
@@ -146,7 +146,9 @@ class ClaimChecker:
             claims = parse_json(reply.get("content") or "").get("claims", [])
         except (json.JSONDecodeError, AttributeError):
             claims = []
-        return [str(c).strip() for c in claims if str(c).strip()][: self.max_claims]
+        if not isinstance(claims, list):
+            claims = []
+        return [c.strip() for c in claims if isinstance(c, str) and c.strip()][: self.max_claims]
 
     def check_claim(self, claim: str) -> Verdict:
         messages: list[dict[str, Any]] = [
@@ -232,7 +234,7 @@ class ClaimChecker:
         needle = normalize(quote)
         if len(needle) < 12:
             return False
-        sources = [self.web.seen[url]] if url in self.web.seen else []
+        sources = [self.web.pages[url]] if url in self.web.pages else []
         return any(needle in normalize(text) for text in sources)
 
 
