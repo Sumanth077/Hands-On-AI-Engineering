@@ -1,0 +1,20 @@
+{
+  "name": "errand-agent",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "telnyx-acp dev",
+    "dev:api": "node --env-file-if-exists=.env src/local-server.ts",
+    "deploy": "telnyx-acp deploy",
+    "validate": "telnyx-acp validate",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@telnyx/edge-runtime": "0.16.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "typescript": "^5.8.2"
+  }
+}

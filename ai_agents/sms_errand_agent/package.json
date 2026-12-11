@@ -1,0 +1,19 @@
+{
+  "name": "errand-agent-workspace",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "agent",
+    "web"
+  ],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev:agent": "npm --workspace agent run dev",
+    "dev:web": "npm --workspace web run dev",
+    "validate:agent": "npm --workspace agent run validate",
+    "build:web": "npm --workspace web run build",
+    "typecheck": "npm --workspace agent run typecheck && npm --workspace web run typecheck"
+  }
+}

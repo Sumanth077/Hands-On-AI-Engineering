@@ -1,0 +1,12 @@
+# secrets: .env holds values for `telnyx-acp dev`; never commit it
+.env
+.env.*
+!.env.example
+
+# local state: written by `telnyx-acp dev` (.telnyx/dev/), `create` and `deploy`
+.telnyx/
+.data/
+
+node_modules/
+.DS_Store
+*.log
