@@ -1,0 +1,15 @@
+{
+  "name": "errand-agent",
+  "kind": "code",
+  "model": "meta-llama/Llama-3.3-70B-Instruct",
+  "entry": "src/agent.ts",
+  "channels": [],
+  "tools": [],
+  "secrets": [
+    "TELNYX_API_KEY",
+    "TELNYX_PUBLIC_KEY",
+    "TELNYX_FROM_NUMBER",
+    "PORTAL_BASE_URL",
+    "BROWSER_SIMULATION_MODE"
+  ]
+}
