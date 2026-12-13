@@ -155,6 +155,29 @@ REPOSCOUT_ENABLE_LIVE=true
 Existing environment variables take precedence over `.env`. The example file keeps
 live execution disabled until you explicitly enable it. Never commit `.env` or credentials.
 
+### Call the Actors directly
+
+These Bash examples call the Server Actors directly. Set APIFY_TOKEN in your shell first; curl does not automatically load the project's .env file.
+
+Search for repositories with [Web Search](https://apify.it/3UL3Xhm):
+
+```bash
+curl -G "https://web-search.apify.actor/" \
+  -H "Authorization: Bearer $APIFY_TOKEN" \
+  --data-urlencode "query=GitHub open source PDF parsing"
+```
+
+Retrieve a repository page with [Web Fetch](https://apify.it/3WqYI7h):
+
+```bash
+curl -G "https://web-fetch.apify.actor/" \
+  -H "Authorization: Bearer $APIFY_TOKEN" \
+  --data-urlencode "url=https://github.com/docling-project/docling" \
+  --data-urlencode "formats=markdown"
+```
+
+Web Search returns JSON containing a results array. Web Fetch returns the page content in markdown, alongside fetch and metadata information. Both return results directly in the HTTP response.
+
 ## Usage
 
 ### Streamlit application
