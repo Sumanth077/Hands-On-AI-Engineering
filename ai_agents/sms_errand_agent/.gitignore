@@ -1,0 +1,29 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Environment & secret files (never commit real credentials)
+.env
+agent/.env
+web/.env
+.env.*
+!.env.example
+!agent/.env.example
+!web/.env.example
+
+# Telnyx ACP generated deploy artifacts & local dev state
+.telnyx/
+agent/.telnyx/
+.data/
+agent/.data/
+
+# Logs, OS, IDE, and temporary files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+tmp/
+*.tmp
